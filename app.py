@@ -21,7 +21,7 @@ YELLOW = "#FFE500"
 BG = "#0B0C0E"
 PANEL = "#17191D"
 MUTED = "#A7ACB5"
-APP_VERSION = "1.8"
+APP_VERSION = "1.9"
 
 
 class CompactDropdown(ttk.Combobox):
@@ -331,7 +331,10 @@ class App(ctk.CTk):
             valid = True
             status = f"{len(text)} caracteres • Pronto para copiar ou abrir no WhatsApp."
         except ValueError as exc:
-            text = "Preencha os dados do aparelho para ver a mensagem aqui."
+            if self.vars["price"].get().strip():
+                text = f"Não foi possível montar a mensagem.\n\nMotivo: {exc}"
+            else:
+                text = "Preencha os dados do aparelho para ver a mensagem aqui."
             status = str(exc)
             self.balance_label.configure(text="Saldo PIX: —")
         try:
@@ -556,6 +559,17 @@ def main():
         assert "iPhone 11" in app.current_message and "128 GB" in app.current_message
         assert "Preto" in app.current_message and "Branco" in app.current_message
         assert int(app.model_dropdown.cget("height")) == 8
+        app.vars["discount"].set("2000")
+        app.refresh()
+        assert not app.current_message
+        assert "Motivo: O desconto não pode ser maior que o preço PIX." in app.preview.get("1.0", "end-1c")
+        app.vars["price"].set("")
+        app.refresh()
+        assert app.preview.get("1.0", "end-1c") == "Preencha os dados do aparelho para ver a mensagem aqui."
+        app.vars["price"].set("1000")
+        app.vars["discount"].set("100")
+        app.refresh()
+        assert app.current_message
         app.copy_message()
         assert app.clipboard_get() == app.current_message
         app.open_settings()
@@ -572,7 +586,7 @@ def main():
         assert app.preview.get("1.0", "end-1c") == app.current_message
         app.settings_window.destroy()
         app.destroy()
-        (store.directory / "self-test-result.json").write_text(json.dumps({"ok": True, "version": APP_VERSION, "frozen": bool(getattr(sys, "frozen", False)), "native_icon": native_icon_details, "checks": ["decimal", "settings", "assets", "gui", "preview", "clipboard", "settings_window", "dropdowns", "received_capacity", "native_ico", "emoji_picker", "color_emoji_art", "unicode_preserved", "device_colors", "separate_payment_fields", "version"]}, indent=2), encoding="utf-8")
+        (store.directory / "self-test-result.json").write_text(json.dumps({"ok": True, "version": APP_VERSION, "frozen": bool(getattr(sys, "frozen", False)), "native_icon": native_icon_details, "checks": ["decimal", "settings", "assets", "gui", "preview", "clipboard", "settings_window", "dropdowns", "received_capacity", "native_ico", "emoji_picker", "color_emoji_art", "unicode_preserved", "device_colors", "separate_payment_fields", "version", "preview_error_reason"]}, indent=2), encoding="utf-8")
         return
     App().mainloop()
 

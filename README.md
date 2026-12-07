@@ -2,14 +2,24 @@
 
 Calculadora desktop para simular a venda de iPhones com aparelho na troca e gerar a mensagem pronta para o WhatsApp.
 
+## ⬇️ Download
+
+**[Baixar AiTrendCalculator.exe](https://github.com/eduardoanesio/aitrend-calculator/releases/latest/download/AiTrendCalculator.exe)** (Windows 10 e 11)
+
+Depois de baixar, é só dar dois cliques. Não precisa instalar nada.
+
+Na primeira vez, o Windows pode mostrar o aviso **"O Windows protegeu o computador"**. Ele aparece porque o programa é novo e ainda não tem assinatura digital. Para abrir mesmo assim, clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+Versões anteriores e o código SHA256 de cada arquivo ficam na página de [Releases](https://github.com/eduardoanesio/aitrend-calculator/releases).
+
 - Calcula o saldo PIX (preço menos o valor da troca), o débito e as parcelas de 1x a 18x, com multiplicadores configuráveis.
 - Monta a mensagem a partir de um template editável, com emojis.
 - Copia a mensagem ou abre o WhatsApp com o texto preenchido. Quem escolhe o contato e confirma o envio é você.
 - Funciona offline. Configurações ficam em `%APPDATA%\AiTrendCalculator\settings.json` (Windows).
 
-## Como rodar
+## Como rodar a partir do código
 
-Requer Python 3.13.
+Para quem quer modificar o programa. Requer Python 3.13.
 
 ```bash
 python -m venv .venv
@@ -24,6 +34,12 @@ Teste automático (abre e fecha a interface sozinho):
 ```
 
 Para não mexer nas suas configurações durante o teste, aponte `AITREND_CONFIG_DIR` para outra pasta.
+
+Para gerar o `.exe` (sai em `dist\AiTrendCalculator.exe`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging\build.ps1
+```
 
 ## Estrutura
 
