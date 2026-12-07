@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+settings*.json
+self-test-result.json
