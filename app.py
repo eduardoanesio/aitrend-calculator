@@ -21,6 +21,7 @@ YELLOW = "#FFE500"
 BG = "#0B0C0E"
 PANEL = "#17191D"
 MUTED = "#A7ACB5"
+APP_VERSION = "1.8"
 
 
 class CompactDropdown(ttk.Combobox):
@@ -47,7 +48,7 @@ class App(ctk.CTk):
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("dark-blue")
         super().__init__()
-        self.title("AiTrend Calculator by SILTA")
+        self.title(f"AiTrend Calculator by SILTA • v{APP_VERSION}")
         self.geometry("1180x820")
         self.minsize(960, 680)
         self.configure(fg_color=BG)
@@ -241,6 +242,9 @@ class App(ctk.CTk):
     def build_footer(self):
         footer = ctk.CTkFrame(self, fg_color="transparent")
         footer.grid(row=2, column=0, sticky="ew", padx=26, pady=12)
+        self.version_label = ctk.CTkLabel(footer, text=f"Versão {APP_VERSION}", text_color=MUTED,
+                                          font=ctk.CTkFont(size=12))
+        self.version_label.pack(side="left")
         signature = ctk.CTkFrame(footer, fg_color="transparent")
         signature.pack(side="right")
         self.by_label = ctk.CTkLabel(signature, text="by", text_color="white", cursor="hand2",
@@ -545,6 +549,8 @@ def main():
         app.vars["price"].set("1000")
         app.vars["discount"].set("100")
         app.refresh()
+        assert app.title().endswith(f"v{APP_VERSION}")
+        assert app.version_label.cget("text") == f"Versão {APP_VERSION}"
         native_icon_details = app.apply_native_icon()
         assert app.current_message
         assert "iPhone 11" in app.current_message and "128 GB" in app.current_message
@@ -566,7 +572,7 @@ def main():
         assert app.preview.get("1.0", "end-1c") == app.current_message
         app.settings_window.destroy()
         app.destroy()
-        (store.directory / "self-test-result.json").write_text(json.dumps({"ok": True, "frozen": bool(getattr(sys, "frozen", False)), "native_icon": native_icon_details, "checks": ["decimal", "settings", "assets", "gui", "preview", "clipboard", "settings_window", "dropdowns", "received_capacity", "native_ico", "emoji_picker", "color_emoji_art", "unicode_preserved", "device_colors", "separate_payment_fields"]}, indent=2), encoding="utf-8")
+        (store.directory / "self-test-result.json").write_text(json.dumps({"ok": True, "version": APP_VERSION, "frozen": bool(getattr(sys, "frozen", False)), "native_icon": native_icon_details, "checks": ["decimal", "settings", "assets", "gui", "preview", "clipboard", "settings_window", "dropdowns", "received_capacity", "native_ico", "emoji_picker", "color_emoji_art", "unicode_preserved", "device_colors", "separate_payment_fields", "version"]}, indent=2), encoding="utf-8")
         return
     App().mainloop()
 
