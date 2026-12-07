@@ -27,8 +27,11 @@ EOF
     app.py
 
 # Versão exibida em "Sobre" / Finder.
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" dist/AiTrendCalculator.app/Contents/Info.plist
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" dist/AiTrendCalculator.app/Contents/Info.plist
+PLIST=dist/AiTrendCalculator.app/Contents/Info.plist
+for KEY in CFBundleShortVersionString CFBundleVersion; do
+    /usr/libexec/PlistBuddy -c "Set :$KEY $VERSION" "$PLIST" 2>/dev/null \
+        || /usr/libexec/PlistBuddy -c "Add :$KEY string $VERSION" "$PLIST"
+done
 
 # Assinatura ad-hoc: não identifica o autor, mas é exigida para rodar em Macs com Apple Silicon.
 codesign --force --deep --sign - dist/AiTrendCalculator.app
